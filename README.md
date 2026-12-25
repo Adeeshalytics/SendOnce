@@ -6,8 +6,24 @@ a charge or an email, after a crash, retry or timeout.
 It does not promise "exactly once". When it cannot prove what happened, it
 marks the action UNKNOWN instead of guessing.
 
+- [How the core works](docs/HOW-IT-WORKS.md)
 - [Design and stages](docs/DESIGN.md)
-- [Working rules](CLAUDE.md)
+- [Provider limits](docs/PROVIDERS.md)
+- [Write-up](docs/WRITEUP.md)
+
+## Status
+
+| Stage | State |
+| ----- | ----- |
+| 1. Reproduce the double charge | Done |
+| 2. Gateway | Done |
+| 3. Crash tests | Done |
+| 4. n8n node | Works on a fresh n8n; not on npm yet |
+| 5. Console and Cloud Run | Console done; Cloud Run script written but not run |
+| 6. Review agent | Built, and baseline measured; agent not measured yet |
+| 7. Outside users and write-up | Draft write-up; no outside users yet |
+
+What is left needs the owner's accounts: see [owner steps](docs/OWNER-STEPS.md).
 
 ## The problem, reproduced
 
@@ -72,7 +88,7 @@ Results for seeds 1 to 1,000:
   in real life.
 
 `node demo/stage3-kill.mjs` kills the real gateway process mid-send. In the last
-run, 4 kills cut off 36 calls, and all 48 orders ended with one charge each.
+run, 4 kills cut off 38 calls, and all 48 orders ended with one charge each.
 
 ## The n8n node
 
@@ -85,7 +101,7 @@ node demo/stage4-node.mjs
 ```
 
 This installs the packed node in fresh n8n containers and runs five cases. Each
-install and run took under a minute.
+install and run took 52 to 65 seconds in the last run.
 
 ## The review console
 
