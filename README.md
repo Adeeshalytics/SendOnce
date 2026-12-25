@@ -73,3 +73,16 @@ Results for seeds 1 to 1,000:
 
 `node demo/stage3-kill.mjs` kills the real gateway process mid-send. In the last
 run, 4 kills cut off 36 calls, and all 48 orders ended with one charge each.
+
+## The n8n node
+
+[`n8n-node/`](n8n-node/README.md) is a community node that calls the gateway,
+waits for a result, and stops the workflow with a clear error on UNKNOWN.
+
+```
+cd n8n-node && npm ci && npm run build && cd ..
+node demo/stage4-node.mjs
+```
+
+This installs the packed node in fresh n8n containers and runs five cases. Each
+install and run took under a minute.

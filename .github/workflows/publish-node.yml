@@ -1,0 +1,28 @@
+# Publishes the n8n node with provenance, which n8n requires for verification.
+# Needs one-time setup on npmjs.com: see docs/OWNER-STEPS.md.
+name: Publish n8n node
+
+on:
+  push:
+    tags: ['n8n-node-v*']
+
+permissions:
+  contents: read
+  id-token: write # npm uses this to prove where the package was built
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: n8n-node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm publish --provenance --access public
