@@ -104,3 +104,14 @@ func TestKeyReusedWithDifferentAmount(t *testing.T) {
 		t.Errorf("status = %d, err = %v, want 409", status, err)
 	}
 }
+
+func TestTestOrders(t *testing.T) {
+	ts := httptest.NewServer(newServer())
+	defer ts.Close()
+	for order, want := range map[string]int{"test-reject-1": 402, "test-error_after-1": 500, "test-other-1": 201} {
+		status, err := post(t, ts.URL+"/charges", fmt.Sprintf(`{"order_id":%q,"amount_cents":1}`, order), "", time.Second)
+		if err != nil || status != want {
+			t.Errorf("%s: status = %d, err = %v, want %d", order, status, err, want)
+		}
+	}
+}

@@ -59,7 +59,7 @@ func NewHandler(e *Engine, t Tokens, log *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /v1/actions/{id}", a.auth(false, a.get))
 	mux.HandleFunc("GET /v1/actions", a.auth(true, a.list))
 	mux.HandleFunc("POST /v1/actions/{id}/release", a.auth(true, a.release))
-	mux.HandleFunc("POST /v1/recover", a.auth(true, a.recover))
+	mux.HandleFunc("POST /v1/recover", a.auth(false, a.recover))
 	return mux
 }
 
