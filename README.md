@@ -97,11 +97,11 @@ run, 4 kills cut off 38 calls, and all 48 orders ended with one charge each.
 waits for a result, and stops the workflow with a clear error on UNKNOWN.
 
 ```
-node demo/stage4-node.mjs 0.1.0
+node demo/stage4-node.mjs 0.1.1
 ```
 
-This installs version 0.1.0 from npm in fresh n8n containers and runs five cases. Each
-install and run took 47 to 72 seconds in the last run. To test a local build instead,
+This installs version 0.1.1 from npm in fresh n8n containers and runs five cases. Each
+install and run took 47 to 62 seconds in the last run. To test a local build instead,
 run `npm ci && npm run build` in `n8n-node/`, and leave out the version.
 
 ## The review console
