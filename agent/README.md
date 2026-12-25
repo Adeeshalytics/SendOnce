@@ -51,6 +51,12 @@ uv run python -m sendonce_agent.evaluate --agent
 The agent run takes at least 10 minutes, because it pauses between cases to
 respect free-tier limits. It saves each answer in `results/`.
 
+The default model is `gemini-3.5-flash-lite`. One case takes about 2 to 4 requests, so
+all 50 need about 100 to 200. Flash-Lite is reported to allow 500 free requests a day,
+and `gemini-3.8-flash` only 20. Google shows your real limits at
+https://aistudio.google.com/rate-limit. Set `AGENT_MODEL` to use another model. Each
+model has its own results file.
+
 If Gemini is overloaded, it retries each request for about two minutes. If that is not
 enough, or the free quota is used up, it stops. Run the same command later and it
 continues where it stopped. An outage never counts as an answer, and there is no score
