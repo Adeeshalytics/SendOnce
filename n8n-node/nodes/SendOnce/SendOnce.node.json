@@ -1,0 +1,14 @@
+{
+	"node": "n8n-nodes-sendonce.sendOnce",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Development"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/Adeeshalytics/SendOnce/tree/main/n8n-node#credentials" }
+		],
+		"primaryDocumentation": [
+			{ "url": "https://github.com/Adeeshalytics/SendOnce/tree/main/n8n-node" }
+		]
+	}
+}

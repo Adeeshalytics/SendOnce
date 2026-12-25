@@ -65,9 +65,14 @@ export const httpNode = (url, body, headers = {}) => ({
   },
 });
 
+// Hides a shell command's output unless it fails.
+export const quiet = (cmd) => `{ { ${cmd}; } >/tmp/step.log 2>&1 || { cat /tmp/step.log; exit 1; }; }`;
+
 // Imports a workflow into a throwaway n8n container and runs it once.
-export const runWorkflow = (wf) => dc(["run", "--rm", "--no-deps", "-T", "-e", "N8N_USER_FOLDER=/tmp", "--entrypoint", "sh", "n8n", "-c",
-  "cat > /tmp/w.json && n8n import:workflow --input=/tmp/w.json >/dev/null 2>&1 && n8n execute --id=demoWorkflow0001"],
+// args are extra docker options and setup is a shell command to run first.
+export const runWorkflow = (wf, { args = [], setup = "true" } = {}) => dc(["run", "--rm", "--no-deps", "-T", "-e", "N8N_USER_FOLDER=/tmp",
+  ...args, "--entrypoint", "sh", "n8n", "-c",
+  `cat > /tmp/w.json && ${setup} && ${quiet("n8n import:workflow --input=/tmp/w.json")} && ` + "n8n execute --id=demoWorkflow0001"],
 { input: JSON.stringify([wf]), allowFail: true });
 
 // Runs jobs a few at a time: each n8n container needs a few hundred MB.
