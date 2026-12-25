@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -139,9 +140,7 @@ func (s *server) setFault(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "body must be JSON")
 		return
 	}
-	switch f.Mode {
-	case faultNone, faultReject, faultErrorBefore, faultErrorAfter, faultTimeoutBefore, faultTimeoutAfter, faultDropAfter:
-	default:
+	if !validFault(f.Mode) {
 		writeError(w, http.StatusBadRequest, "unknown fault mode")
 		return
 	}
@@ -149,6 +148,14 @@ func (s *server) setFault(w http.ResponseWriter, r *http.Request) {
 	s.faults[f.OrderID] = f
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, f)
+}
+
+func validFault(mode string) bool {
+	switch mode {
+	case faultNone, faultReject, faultErrorBefore, faultErrorAfter, faultTimeoutBefore, faultTimeoutAfter, faultDropAfter:
+		return true
+	}
+	return false
 }
 
 // takeFault returns the active fault and uses up one of its counts.
@@ -160,6 +167,13 @@ func (s *server) takeFault(order string) fault {
 			f.Count--
 			s.faults[id] = f
 			return f
+		}
+	}
+	// Test orders, for a hosted demo where nobody can reach /admin: an order ID
+	// such as test-timeout_before-1 always gets that fault.
+	if rest, ok := strings.CutPrefix(order, "test-"); ok {
+		if mode, _, _ := strings.Cut(rest, "-"); validFault(mode) {
+			return fault{Mode: mode, DelayMS: 60_000}
 		}
 	}
 	return fault{Mode: faultNone}

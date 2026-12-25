@@ -86,3 +86,25 @@ node demo/stage4-node.mjs
 
 This installs the packed node in fresh n8n containers and runs five cases. Each
 install and run took under a minute.
+
+## The review console
+
+```
+docker compose -f deploy/compose.yml up --build
+```
+
+Open http://localhost:3000 and sign in with `local-only-reviewer-token`, a token
+that only exists in the local Compose file. The console lists UNKNOWN actions,
+shows the evidence and history, and lets a person release one for retry. It
+records who released it, when and why.
+
+To create an UNKNOWN, submit a charge with the test order `test-timeout_before-1`:
+
+```
+curl -X POST http://localhost:8090/v1/actions \
+  -H "Authorization: Bearer local-only-caller-token" \
+  -d '{"provider":"fakepay-nokeys","action":"charge","key":"test-timeout_before-1","payload":{"order_id":"test-timeout_before-1","amount_cents":100}}'
+```
+
+A Cloud Run script is in [`deploy/cloudrun/`](deploy/cloudrun/deploy.sh). It has
+not been run yet: see [owner steps](docs/OWNER-STEPS.md).

@@ -57,5 +57,13 @@ services:
       CHECK_EVERY: ${CHECK_EVERY:-5s}
       RECOVER_EVERY: ${RECOVER_EVERY:-2s}
 
+  # Open http://localhost:3000 and sign in with a reviewer token.
+  console:
+    build: ../console
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-3000}:3000"
+    environment:
+      GATEWAY_URL: http://gateway:8090
+
 volumes:
   n8n-data:
