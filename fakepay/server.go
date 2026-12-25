@@ -29,6 +29,7 @@ const (
 )
 
 type fault struct {
+	OrderID string `json:"order_id"` // empty means any order
 	Mode    string `json:"mode"`
 	Count   int    `json:"count"`    // how many requests it affects
 	DelayMS int    `json:"delay_ms"` // how long the timeout modes hold the reply
@@ -40,11 +41,11 @@ type server struct {
 	mu      sync.Mutex // guards everything below
 	charges []charge
 	byKey   map[string]charge // Idempotency-Key -> the charge it created
-	fault   fault
+	faults  map[string]fault  // order ID -> fault
 }
 
 func newServer() *server {
-	s := &server{byKey: map[string]charge{}}
+	s := &server{byKey: map[string]charge{}, faults: map[string]fault{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -68,7 +69,7 @@ func (s *server) createCharge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	f := s.takeFault()
+	f := s.takeFault(in.OrderID)
 	switch f.Mode {
 	case faultReject:
 		writeError(w, http.StatusPaymentRequired, "card declined")
@@ -145,25 +146,28 @@ func (s *server) setFault(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	s.fault = f
+	s.faults[f.OrderID] = f
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, f)
 }
 
 // takeFault returns the active fault and uses up one of its counts.
-func (s *server) takeFault() fault {
+func (s *server) takeFault(order string) fault {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.fault.Count <= 0 {
-		return fault{Mode: faultNone}
+	for _, id := range []string{order, ""} {
+		if f := s.faults[id]; f.Count > 0 {
+			f.Count--
+			s.faults[id] = f
+			return f
+		}
 	}
-	s.fault.Count--
-	return s.fault
+	return fault{Mode: faultNone}
 }
 
 func (s *server) reset(w http.ResponseWriter, _ *http.Request) {
 	s.mu.Lock()
-	s.charges, s.byKey, s.fault = nil, map[string]charge{}, fault{}
+	s.charges, s.byKey, s.faults = nil, map[string]charge{}, map[string]fault{}
 	s.mu.Unlock()
 	w.WriteHeader(http.StatusNoContent)
 }

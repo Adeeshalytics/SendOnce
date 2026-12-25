@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        module: [fakepay]
+        module: [fakepay, gateway]
     defaults:
       run:
         working-directory: ${{ matrix.module }}
@@ -25,4 +25,9 @@ jobs:
           cache: false
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
-      - run: go test -race ./...
+      - name: Start the Firestore emulator
+        if: matrix.module == 'gateway'
+        run: docker compose -f ../deploy/compose.yml up -d --wait firestore
+      - run: go test -race -timeout 120s ./...
+        env:
+          FIRESTORE_EMULATOR_HOST: ${{ matrix.module == 'gateway' && '127.0.0.1:8085' || '' }}
