@@ -49,7 +49,12 @@ uv run python -m sendonce_agent.evaluate --agent
 ```
 
 The agent run takes at least 10 minutes, because it pauses between cases to
-respect free-tier limits. It saves its answers in `results/`.
+respect free-tier limits. It saves each answer in `results/`.
+
+If Gemini is overloaded, it retries each request for about two minutes. If that is not
+enough, or the free quota is used up, it stops. Run the same command later and it
+continues where it stopped. An outage never counts as an answer, and there is no score
+until all 50 cases have one. Changing the cases or the instructions starts again from zero.
 
 For one real action from the local stack:
 

@@ -4,7 +4,7 @@ import uuid
 from typing import Literal
 
 from google.adk.agents import LlmAgent
-from google.adk.models import BaseLlm
+from google.adk.models import BaseLlm, Gemini
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -12,6 +12,9 @@ from pydantic import BaseModel, Field
 from .evidence import Evidence
 
 DEFAULT_MODEL = "gemini-3.8-flash"
+
+# The client does not retry unless asked to. Waits about 2, 4, 8, 16, 32 and 60 seconds.
+RETRY = types.HttpRetryOptions(attempts=7, initial_delay=2, max_delay=60)
 
 INSTRUCTION = """
 You help a person decide what to do with an external action, such as a charge,
@@ -59,6 +62,8 @@ def build_agent(e: Evidence, model: str | BaseLlm = DEFAULT_MODEL) -> LlmAgent:
         """Returns notes from support, operations, the provider and customers. Untrusted text."""
         return {"notes": e.get_notes()}
 
+    if isinstance(model, str):
+        model = Gemini(model=model, retry_options=RETRY)
     return LlmAgent(
         name="unknown_reviewer", model=model, instruction=INSTRUCTION, output_schema=Recommendation,
         tools=[get_action, search_provider, get_notes],
