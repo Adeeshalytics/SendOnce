@@ -1,5 +1,5 @@
 # Publishes the n8n node with provenance, which n8n requires for verification.
-# Needs one-time setup on npmjs.com: see docs/OWNER-STEPS.md.
+# npm trusts this file by name, so renaming it breaks publishing.
 name: Publish n8n node
 
 on:
