@@ -20,7 +20,7 @@ marks the action UNKNOWN instead of guessing.
 | 3. Crash tests | Done |
 | 4. n8n node | Done: [on npm](https://www.npmjs.com/package/n8n-nodes-sendonce); not verified by n8n |
 | 5. Console and Cloud Run | Console done; Cloud Run script written but not run |
-| 6. Review agent | Built, and baseline measured; agent not measured yet |
+| 6. Review agent | Done: 42 of 50 made-up cases right, against 37 for simple rules |
 | 7. Outside users and write-up | Draft write-up; no outside users yet |
 
 What is left needs the owner's accounts: see [owner steps](docs/OWNER-STEPS.md).
@@ -134,6 +134,12 @@ not been run yet: see [owner steps](docs/OWNER-STEPS.md).
 
 [`agent/`](agent/README.md) gathers evidence about an UNKNOWN and recommends KEEP,
 WAIT, RELEASE or ASK. It can only read: the gateway refuses to let its token
-release or confirm anything. On 50 made-up cases, a rule-based baseline got 37 right and
-wrongly released 9. The agent has not been measured yet, because that needs a
-Gemini API key.
+release or confirm anything. On 50 made-up cases:
+
+| Approach                       | Correct | Unsafe releases |
+| ------------------------------ | ------- | --------------- |
+| Simple rules                   | 37      | 9               |
+| Agent, `gemini-3.5-flash-lite` | 42      | 0               |
+
+This is one run, and the cases favour the agent, because it can read notes and the rules
+cannot. [Read the details](agent/README.md#comparison) before trusting the numbers.

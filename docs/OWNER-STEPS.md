@@ -28,13 +28,7 @@ The script limits each service to one instance that scales to zero. That should
 stay within the free limits for a small demo, but it is not a guarantee of $0.
 To remove everything, delete the project.
 
-## 3. Run the agent comparison
-
-Create a Gemini API key at https://aistudio.google.com/apikey, on a project without
-billing so that it stays on the free tier. Then follow `agent/README.md`. Free-tier
-prompts may be used to improve Google's products, so use only the made-up cases.
-
-## 4. Find outside users
+## 3. Find outside users
 
 Ask a few n8n users to install the node and tell you where they got stuck. Record
 what they said, not what you hoped to hear.
