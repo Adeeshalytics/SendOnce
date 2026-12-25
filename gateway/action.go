@@ -66,7 +66,9 @@ type Action struct {
 	// RiskAccepted means a person confirmed that a retry may be a duplicate.
 	RiskAccepted bool      `firestore:"risk_accepted"`
 	Releases     []Release `firestore:"releases"`
-	History      []Event   `firestore:"history"`
+	// Confirmation is set when a person, not the provider, settled the action.
+	Confirmation *Confirmation `firestore:"confirmation"`
+	History      []Event       `firestore:"history"`
 
 	CreatedAt time.Time `firestore:"created_at"`
 	UpdatedAt time.Time `firestore:"updated_at"`
@@ -78,6 +80,13 @@ type Release struct {
 	At           time.Time `firestore:"at" json:"at"`
 	Why          string    `firestore:"why" json:"why"`
 	RiskAccepted bool      `firestore:"risk_accepted" json:"risk_accepted"`
+}
+
+// Confirmation records who said that an UNKNOWN did happen, when and why.
+type Confirmation struct {
+	By  string    `firestore:"by" json:"by"`
+	At  time.Time `firestore:"at" json:"at"`
+	Why string    `firestore:"why" json:"why"`
 }
 
 // Event is one state change.

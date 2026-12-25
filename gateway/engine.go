@@ -10,7 +10,7 @@ import (
 
 var (
 	ErrPayloadConflict = errors.New("this key was already used with a different payload")
-	ErrNotUnknown      = errors.New("only an UNKNOWN action can be released")
+	ErrNotUnknown      = errors.New("only an UNKNOWN action can be released or confirmed")
 	ErrTooEarly        = errors.New("the request could still arrive")
 	ErrNeedsConfirm    = errors.New("a retry may repeat the action: confirm the duplicate risk")
 
@@ -292,6 +292,27 @@ func (e *Engine) Release(ctx context.Context, id, by, why string, confirmRisk bo
 		cur.Releases = append(cur.Releases[:len(cur.Releases):len(cur.Releases)],
 			Release{By: by, At: now, Why: why, RiskAccepted: confirmRisk})
 		return cur.to(Failed, ReleasedByHuman, "released by "+by, now), nil
+	})
+}
+
+// Confirm lets a person record that an UNKNOWN did happen. It is final: the
+// action is never sent again. There is no waiting period, because a late request
+// cannot undo something that already happened.
+func (e *Engine) Confirm(ctx context.Context, id, by, why string) (Action, error) {
+	why = strings.TrimSpace(why)
+	if why == "" {
+		return Action{}, InputError("a reason is required")
+	}
+	return e.store.Update(ctx, id, func(cur Action, exists bool) (Action, error) {
+		if !exists {
+			return cur, ErrNotFound
+		}
+		if cur.State != Unknown {
+			return cur, ErrNotUnknown
+		}
+		now := e.now()
+		cur.Confirmation = &Confirmation{By: by, At: now, Why: why}
+		return succeed(cur, "", "confirmed by "+by, now), nil
 	})
 }
 

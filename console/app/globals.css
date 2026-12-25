@@ -32,11 +32,13 @@ nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--acce
 .state.UNKNOWN, .state.FAILED { color: var(--danger); }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 1rem 0; }
 dd { margin: 0; overflow-wrap: anywhere; }
-.release { border-top: 1px solid var(--line); }
-.release label { display: block; font-weight: 600; margin-bottom: .25rem; }
-.release .check { display: flex; gap: .5rem; align-items: baseline; font-weight: 400; margin: .75rem 0; }
+.review { border-top: 1px solid var(--line); padding-top: 1rem; }
+.review fieldset { border: 0; margin: 0; padding: 0; }
+.review legend { font-weight: 600; padding: 0; }
+.review label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.review .check { display: flex; gap: .5rem; align-items: baseline; font-weight: 400; margin: .5rem 0; }
 textarea, .signin input { width: 100%; padding: .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
-.release button { margin-top: .5rem; }
+.review button { margin-top: .5rem; }
 .danger { border-color: var(--danger); color: var(--danger); font-weight: 600; }
 .warning { background: var(--warn-bg); padding: .6rem .8rem; border-radius: 6px; }
 .error { color: var(--danger); }

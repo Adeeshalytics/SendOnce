@@ -18,6 +18,8 @@ How well it can settle an UNKNOWN depends on the provider.
   forgets it. Stripe v1 can remove keys once they are 24 hours old, and the
   gateway stops resending at 20 hours. A request that arrives more than about 4
   hours late could therefore be treated as new.
+- **Wrong confirmation.** If a person confirms an action that did not happen, it is
+  never sent. The record shows who confirmed it and why.
 - **Wrong business key.** The gateway cannot see that two different keys mean the
   same order. Build the key from the order, never from an n8n execution ID.
 - **Rejections must be real.** 400, 401, 402, 403, 404 and 422 are read as "it did

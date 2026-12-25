@@ -68,6 +68,10 @@ The refusal is about the second request. The first may still have worked. The fi
 A provider may remember the rejected key and repeat its refusal forever. After NOT_SENT
 the key was never used, so it is still good.
 
+**Why must a release wait, but not a confirmation?**
+A release says "it did not happen", and a request still on its way could prove that wrong.
+A confirmation says "it happened", which nothing that arrives later can undo.
+
 **Why not "exactly once"?**
 The gateway and the provider are two systems, and a reply between them can always be
 lost. The gateway can avoid a second send, or it can guarantee that the send happens.

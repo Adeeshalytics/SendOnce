@@ -272,6 +272,55 @@ func TestNoKeysIsLookedUpAndNeverResent(t *testing.T) {
 	f.want(f.recover(), Succeeded, "", 1)
 }
 
+func TestConfirmSettlesAnUnknownForGood(t *testing.T) {
+	for _, policy := range []Policy{noKeys, withKeys} {
+		f := setup(t, policy, lost)
+		a := f.submit()
+		if _, err := f.Confirm(context.Background(), a.ID, "ana", "  "); err == nil {
+			t.Fatal("a confirmation without a reason was accepted")
+		}
+		a, err := f.Confirm(context.Background(), a.ID, "ana", "receipt 42")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.want(a, Succeeded, "", 1)
+		if c := a.Confirmation; c == nil || c.By != "ana" || c.Why != "receipt 42" || !c.At.Equal(f.clock.now()) {
+			t.Errorf("confirmation record is incomplete: %+v", c)
+		}
+		// Neither recovery nor a repeat call may send it again.
+		f.clock.add(72 * time.Hour)
+		f.want(f.recover(), Succeeded, "", 1)
+		f.want(f.submit(), Succeeded, "", 1)
+	}
+}
+
+func TestOnlyUnknownCanBeConfirmed(t *testing.T) {
+	for _, r := range []SendResult{ok, declined, unsent} {
+		f := setup(t, noKeys, r)
+		a := f.submit()
+		if _, err := f.Confirm(context.Background(), a.ID, "ana", "why"); !errors.Is(err, ErrNotUnknown) {
+			t.Errorf("state %s: err = %v, want ErrNotUnknown", a.State, err)
+		}
+	}
+	f := setup(t, noKeys, ok)
+	if _, err := f.Confirm(context.Background(), "missing", "ana", "why"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("err = %v, want ErrNotFound", err)
+	}
+}
+
+func TestConfirmBeatsARecoveryThatAlreadyReadTheAction(t *testing.T) {
+	for _, policy := range []Policy{noKeys, withKeys} {
+		f := setup(t, policy, lost)
+		stale := f.submit() // recovery has read this version
+		f.clock.add(time.Hour)
+		if _, err := f.Confirm(context.Background(), stale.ID, "ana", "receipt"); err != nil {
+			t.Fatal(err)
+		}
+		_ = f.recoverOne(context.Background(), stale)
+		f.want(f.submit(), Succeeded, "", 1)
+	}
+}
+
 // crashAfter makes the store fail once a number of updates have been saved, as
 // if the process had died at that point.
 type crashAfter struct {

@@ -20,7 +20,8 @@ of three things:
 
 - resends with the same idempotency key, if the provider supports keys
 - looks the action up, if it does not
-- waits for a person, if neither settles it
+- waits for a person, if neither settles it. They can confirm that it happened, or
+  release it for retry
 
 It never treats "not found" as proof, because a slow request can still arrive.
 
@@ -30,13 +31,13 @@ It never treats "not found" as proof, because a slow request can still arrive.
 | ----------------------------------------- | ----------------------------------------------------- |
 | Same n8n failure through the gateway      | 1 charge in all 6 cases                               |
 | 1,000 simulated runs with crashes         | 0 broke the promise, 0 stuck                          |
-| Two planted bugs                          | Caught in 81 and 195 of 1,000 runs                    |
+| Two planted bugs                          | Caught in 81 and 191 of 1,000 runs                    |
 | Real gateway process killed 4 times       | 48 orders, 1 charge each                              |
 | Node on a fresh n8n                       | Installed and ran in 52 to 65 seconds                 |
 | Rule-based reviewer on 50 made-up cases   | 37 correct, 9 unsafe releases                         |
 | AI agent on the same cases                | Not measured yet                                      |
 
-In the simulation, 0.6% of runs ended UNKNOWN with provider keys, and 28.8% without.
+In the simulation, 0.6% of runs ended UNKNOWN with provider keys, and 27.8% without.
 The faults are far more frequent than in real life, so only the gap between the two
 numbers means something: provider keys do most of the work.
 
@@ -44,7 +45,7 @@ numbers means something: provider keys do most of the work.
 
 - It does not promise "exactly once". No system between two others can.
 - Without provider keys, a human release followed by a very late send can still charge
-  twice. The simulator found this in 10 of 128 released runs, and a named test keeps
+  twice. The simulator found this in 5 of 101 released runs, and a named test keeps
   it visible.
 - It has only been used with a fake payment API, never with real money.
 

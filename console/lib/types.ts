@@ -37,6 +37,7 @@ export interface Action {
     not_found_at?: string;
     needs_confirmation: boolean;
     releases: Release[] | null;
+    confirmation?: { by: string; at: string; why: string };
     history: HistoryEvent[] | null;
   };
 }
