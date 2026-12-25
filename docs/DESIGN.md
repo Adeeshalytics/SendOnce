@@ -68,8 +68,13 @@ after a human release. The console must warn about this.
    - The deadline applies to UNKNOWN and `RELEASED_BY_HUMAN`, not to
      `NOT_SENT`, which means the gateway itself knows the request never left.
      A new provider key after `REJECTED` restarts the clock.
+   - Without provider keys the deadline is zero, so every release needs the
+     confirmation.
+   - If a resend is refused or cannot connect, the action stays UNKNOWN: an
+     earlier request with the same key may still have worked.
    - After the deadline, never resend automatically. Block human release to
      retry unless the person confirms the duplicate risk.
+   - A release is refused until that same waiting period has passed.
    - Record who released an UNKNOWN, when and why.
 5. **Leases:** workers hold a lease with an increasing version.
    - Reject stale updates.

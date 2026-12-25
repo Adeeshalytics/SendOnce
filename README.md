@@ -27,3 +27,23 @@ Reproduced: one order, charged more than once
 ```
 
 n8n reports success, and the customer has paid twice.
+
+## The same failure through the gateway
+
+```
+node demo/stage2-gateway.mjs
+```
+
+The gateway records the action before sending it. When a reply is lost, it
+marks the action UNKNOWN and then resends with the same provider key, or looks
+the charge up if the provider has no keys. Each case below ends with one charge:
+
+```
+fakepay, timeout_after: ended SUCCEEDED (provider answered 201), charges: 1
+fakepay, drop_after: ended SUCCEEDED (provider answered 201), charges: 1
+fakepay-nokeys, timeout_after: ended SUCCEEDED (found by lookup), charges: 1
+fakepay-nokeys, drop_after: ended SUCCEEDED (found by lookup), charges: 1
+```
+
+What it can and cannot promise depends on the provider: see
+[provider limits](docs/PROVIDERS.md).

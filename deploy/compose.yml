@@ -25,5 +25,37 @@ services:
     ports:
       - "127.0.0.1:${FAKEPAY_PORT:-8080}:8080"
 
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.2-emulators@sha256:a3c59aaecf004bc3f1d17fa32e2603480b443357886350aed6a7089ee9a6f836
+    command: gcloud emulators firestore start --host-port=0.0.0.0:8085 --project=demo-sendonce
+    ports:
+      - "127.0.0.1:${FIRESTORE_PORT:-8085}:8085"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8085/"]
+      interval: 1s
+      retries: 60
+
+  # From an n8n workflow, call http://gateway:8090.
+  gateway:
+    build: ../gateway
+    depends_on:
+      firestore:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8090}:8090"
+    environment:
+      STORE: firestore
+      FIRESTORE_PROJECT: demo-sendonce
+      FIRESTORE_EMULATOR_HOST: firestore:8085
+      FAKEPAY_URL: http://fakepay:8080
+      # Defaults for local use only. Set your own anywhere else.
+      GATEWAY_CALLERS: ${GATEWAY_CALLERS:-n8n=local-only-caller-token}
+      GATEWAY_REVIEWERS: ${GATEWAY_REVIEWERS:-local-reviewer=local-only-reviewer-token}
+      SEND_TIMEOUT: ${SEND_TIMEOUT:-10s}
+      LEASE: ${LEASE:-30s}
+      MARGIN: ${MARGIN:-30s}
+      CHECK_EVERY: ${CHECK_EVERY:-5s}
+      RECOVER_EVERY: ${RECOVER_EVERY:-2s}
+
 volumes:
   n8n-data:
