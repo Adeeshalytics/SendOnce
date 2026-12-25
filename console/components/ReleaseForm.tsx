@@ -22,8 +22,7 @@ export function ReleaseForm({ action }: { action: Action }) {
   const blocked = waitSeconds > 0 || !why.trim() || (needs_confirmation && !confirmed) || release.isPending;
 
   return (
-    <form className="release" onSubmit={(e) => { e.preventDefault(); if (!blocked) release.mutate(); }}>
-      <h3>Release for retry</h3>
+    <form onSubmit={(e) => { e.preventDefault(); if (!blocked) release.mutate(); }}>
       <p>
         Release only if you checked the provider yourself and the action did not happen. The next call with this key
         will send it again.

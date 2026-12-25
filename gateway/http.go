@@ -18,7 +18,7 @@ type Role int
 const (
 	Caller   Role = iota // submits actions and sees only its own
 	Auditor              // also sees every action; meant for the agent
-	Reviewer             // also releases an UNKNOWN
+	Reviewer             // also releases or confirms an UNKNOWN
 )
 
 // Identity is who a token belongs to.
@@ -67,6 +67,7 @@ func NewHandler(e *Engine, t Tokens, log *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /v1/actions/{id}", a.auth(Caller, a.get))
 	mux.HandleFunc("GET /v1/actions", a.auth(Auditor, a.list))
 	mux.HandleFunc("POST /v1/actions/{id}/release", a.auth(Reviewer, a.release))
+	mux.HandleFunc("POST /v1/actions/{id}/confirm", a.auth(Reviewer, a.confirm))
 	mux.HandleFunc("POST /v1/recover", a.auth(Caller, a.recover))
 	return mux
 }
@@ -162,6 +163,22 @@ func (a *api) release(w http.ResponseWriter, r *http.Request, who Identity) {
 	reply(w, http.StatusOK, a.engine.view(act, who))
 }
 
+func (a *api) confirm(w http.ResponseWriter, r *http.Request, who Identity) {
+	var in struct {
+		Why string `json:"why"`
+	}
+	if !read(w, r, &in) {
+		return
+	}
+	act, err := a.engine.Confirm(r.Context(), r.PathValue("id"), who.Name, in.Why)
+	if err != nil {
+		a.fail(w, err)
+		return
+	}
+	a.log.Info("confirm", "id", act.ID, "by", who.Name)
+	reply(w, http.StatusOK, a.engine.view(act, who))
+}
+
 func (a *api) recover(w http.ResponseWriter, r *http.Request, _ Identity) {
 	n, err := a.engine.Recover(context.WithoutCancel(r.Context()))
 	if err != nil {
@@ -218,16 +235,17 @@ type view struct {
 }
 
 type reviewerView struct {
-	Caller            string     `json:"caller"`
-	ProviderKey       string     `json:"provider_key"`
-	SupportsKeys      bool       `json:"supports_keys"`
-	FirstSendAt       *time.Time `json:"first_send_at,omitempty"`
-	ResendDeadline    *time.Time `json:"resend_deadline,omitempty"`
-	ReleaseAfter      *time.Time `json:"release_after,omitempty"`
-	NotFoundAt        *time.Time `json:"not_found_at,omitempty"`
-	NeedsConfirmation bool       `json:"needs_confirmation"`
-	Releases          []Release  `json:"releases"`
-	History           []Event    `json:"history"`
+	Caller            string        `json:"caller"`
+	ProviderKey       string        `json:"provider_key"`
+	SupportsKeys      bool          `json:"supports_keys"`
+	FirstSendAt       *time.Time    `json:"first_send_at,omitempty"`
+	ResendDeadline    *time.Time    `json:"resend_deadline,omitempty"`
+	ReleaseAfter      *time.Time    `json:"release_after,omitempty"`
+	NotFoundAt        *time.Time    `json:"not_found_at,omitempty"`
+	NeedsConfirmation bool          `json:"needs_confirmation"`
+	Releases          []Release     `json:"releases"`
+	Confirmation      *Confirmation `json:"confirmation,omitempty"`
+	History           []Event       `json:"history"`
 }
 
 func (e *Engine) view(a Action, who Identity) view {
@@ -239,7 +257,7 @@ func (e *Engine) view(a Action, who Identity) view {
 	if who.Role < Auditor {
 		return v
 	}
-	r := &reviewerView{Caller: a.Caller, ProviderKey: a.ProviderKey(), Releases: a.Releases, History: a.History,
+	r := &reviewerView{Caller: a.Caller, ProviderKey: a.ProviderKey(), Releases: a.Releases, Confirmation: a.Confirmation, History: a.History,
 		FirstSendAt: optional(a.FirstSendAt), NotFoundAt: optional(a.NotFoundAt)}
 	if p, ok := e.providers[a.Provider]; ok {
 		r.SupportsKeys = p.Policy().SupportsKeys

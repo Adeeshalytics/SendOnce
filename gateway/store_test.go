@@ -39,7 +39,7 @@ func testStore(t *testing.T, s Store) {
 	}
 
 	want := Action{ID: "a", State: Unknown, Payload: `{"n":1}`, LeaseVersion: 3, DueAt: now, FirstSendAt: now,
-		Releases: []Release{{By: "ana", At: now, Why: "w"}}, History: []Event{{At: now, State: Unknown}}}
+		Releases: []Release{{By: "ana", At: now, Why: "w"}}, Confirmation: &Confirmation{By: "ana", At: now, Why: "w"}, History: []Event{{At: now, State: Unknown}}}
 	put := func(id string, a Action) {
 		t.Helper()
 		a.ID = id

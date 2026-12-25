@@ -20,3 +20,5 @@ export const releaseAction = (id: string, why: string, confirm: boolean) =>
   request<Action>(`/api/actions/${id}/release`, {
     method: "POST", body: JSON.stringify({ why, confirm_duplicate_risk: confirm }),
   });
+export const confirmAction = (id: string, why: string) =>
+  request<Action>(`/api/actions/${id}/confirm`, { method: "POST", body: JSON.stringify({ why }) });

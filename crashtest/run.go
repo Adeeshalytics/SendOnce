@@ -49,6 +49,14 @@ func (w *world) release(k *worker, confirm bool) {
 	w.logf("human RELEASES (risk confirmed: %v)", confirm)
 }
 
+func (w *world) confirm(k *worker) {
+	if _, err := k.Confirm(context.Background(), w.action, "human", "found the charge"); err != nil {
+		w.logf("confirm refused: %v", err)
+		return
+	}
+	w.logf("human CONFIRMS that it happened")
+}
+
 // event does one random thing that can happen in real life.
 func (w *world) event(k *worker) {
 	switch n := w.rng.IntN(20); {
@@ -64,7 +72,11 @@ func (w *world) event(k *worker) {
 		w.advance(time.Duration(w.rng.Int64N(int64(8 * time.Hour))))
 	default:
 		if w.action != "" {
-			w.release(k, w.rng.IntN(2) == 0)
+			if w.rng.IntN(2) == 0 && len(w.charges) > 0 {
+				w.confirm(k) // the person found the charge
+			} else {
+				w.release(k, w.rng.IntN(2) == 0)
+			}
 		}
 	}
 }

@@ -77,13 +77,14 @@ Results for seeds 1 to 1,000:
 
 | Provider        | Runs | SUCCEEDED | FAILED | UNKNOWN     | Stuck |
 | --------------- | ---- | --------- | ------ | ----------- | ----- |
-| With keys       | 493  | 469       | 21     | 3 (0.6%)    | 0     |
-| Without keys    | 507  | 348       | 13     | 146 (28.8%) | 0     |
+| With keys       | 493  | 478       | 12     | 3 (0.6%)    | 0     |
+| Without keys    | 507  | 346       | 20     | 141 (27.8%) | 0     |
 
-- No run broke the promise. A person released an UNKNOWN in 128 runs, and 10 of
-  those ended with more than one charge: the documented limit.
+- No run broke the promise. A person released an UNKNOWN in 101 runs, and 5 of
+  those ended with more than one charge: the documented limit. In 63 runs a person
+  confirmed that it had happened.
 - The checker caught the planted bug `resend-expired` in 81 runs and
-  `timeout-is-failure` in 195.
+  `timeout-is-failure` in 191.
 - The UNKNOWN rate reflects the simulated faults, which are far more common than
   in real life.
 
@@ -111,8 +112,12 @@ docker compose -f deploy/compose.yml up --build
 
 Open http://localhost:3000 and sign in with `local-only-reviewer-token`, a token
 that only exists in the local Compose file. The console lists UNKNOWN actions,
-shows the evidence and history, and lets a person release one for retry. It
-records who released it, when and why.
+shows the evidence and history, and asks the reviewer what they found:
+
+- **It happened:** mark it as succeeded. It is never sent again.
+- **It did not happen:** release it for retry.
+
+Either way it records who decided, when and why.
 
 To create an UNKNOWN, submit a charge with the test order `test-timeout_before-1`:
 
@@ -129,6 +134,6 @@ not been run yet: see [owner steps](docs/OWNER-STEPS.md).
 
 [`agent/`](agent/README.md) gathers evidence about an UNKNOWN and recommends KEEP,
 WAIT, RELEASE or ASK. It can only read: the gateway refuses to let its token
-release anything. On 50 made-up cases, a rule-based baseline got 37 right and
+release or confirm anything. On 50 made-up cases, a rule-based baseline got 37 right and
 wrongly released 9. The agent has not been measured yet, because that needs a
 Gemini API key.

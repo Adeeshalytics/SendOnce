@@ -4,7 +4,8 @@ An [ADK](https://google.github.io/adk-docs/) agent that gathers evidence about a
 UNKNOWN action and recommends what to do. It cannot act:
 
 - its three tools only read
-- its gateway token has the auditor role, which the gateway refuses for releases
+- its gateway token has the auditor role, which the gateway refuses for releases and
+  confirmations
 - a person makes the decision in the console
 
 ## Policy

@@ -1,5 +1,5 @@
 import type { Action } from "@/lib/types";
-import { ReleaseForm } from "./ReleaseForm";
+import { Review } from "./Review";
 
 const time = (iso?: string) => (iso ? new Date(iso).toLocaleString() : "—");
 
@@ -19,7 +19,13 @@ export function ActionDetail({ action }: { action: Action }) {
         <dt>Search the provider for</dt><dd><code>{r.provider_key}</code></dd>
         <dt>Action ID</dt><dd><code>{action.id}</code></dd>
       </dl>
-      {action.state === "UNKNOWN" && <ReleaseForm key={action.id} action={action} />}
+      {action.state === "UNKNOWN" && <Review key={action.id} action={action} />}
+      {r.confirmation && (
+        <>
+          <h3>Confirmation</h3>
+          <p>{time(r.confirmation.at)}: {r.confirmation.by} confirmed that it happened. “{r.confirmation.why}”</p>
+        </>
+      )}
       {!!r.releases?.length && (
         <>
           <h3>Releases</h3>

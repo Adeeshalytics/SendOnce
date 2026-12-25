@@ -69,9 +69,12 @@ func runAll(first uint64, runs int, bug string, newStore func(uint64) gateway.St
 
 func report(results []result) (failed int) {
 	states := map[bool]map[gateway.State]int{true: {}, false: {}}
-	released, extra := 0, 0
+	released, extra, confirmed := 0, 0, 0
 	for _, r := range results {
 		states[r.keys][r.final.State]++
+		if r.final.Confirmation != nil {
+			confirmed++
+		}
 		if len(r.final.Releases) > 0 {
 			released++
 			if r.charges > 1 {
@@ -100,5 +103,6 @@ func report(results []result) (failed int) {
 			s[gateway.Pending]+s[gateway.Sending], s[""])
 	}
 	fmt.Printf("runs with a human release: %d, of which charged more than once: %d (known limit)\n", released, extra)
+	fmt.Printf("runs confirmed by a human: %d\n", confirmed)
 	return failed
 }

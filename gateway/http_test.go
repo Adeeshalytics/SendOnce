@@ -63,6 +63,9 @@ func TestHTTP(t *testing.T) {
 		{"caller cannot release", "POST", "/v1/actions/" + id + "/release", callerToken, `{"why":"x"}`, 403, "forbidden"},
 		{"auditor lists", "GET", "/v1/actions?state=UNKNOWN", auditorToken, "", 200, `"caller":"n8n"`},
 		{"auditor cannot release", "POST", "/v1/actions/" + id + "/release", auditorToken, `{"why":"x"}`, 403, "forbidden"},
+		{"caller cannot confirm", "POST", "/v1/actions/" + id + "/confirm", callerToken, `{"why":"x"}`, 403, "forbidden"},
+		{"auditor cannot confirm", "POST", "/v1/actions/" + id + "/confirm", auditorToken, `{"why":"x"}`, 403, "forbidden"},
+		{"confirm needs a reason", "POST", "/v1/actions/" + id + "/confirm", reviewerToken, `{"why":" "}`, 400, "invalid_request"},
 		{"reviewer lists", "GET", "/v1/actions?state=UNKNOWN", reviewerToken, "", 200, `"needs_confirmation":true`},
 		{"release too early", "POST", "/v1/actions/" + id + "/release", reviewerToken, `{"why":"x","confirm_duplicate_risk":true}`, 409, "too_early"},
 	} {
@@ -78,6 +81,15 @@ func TestHTTP(t *testing.T) {
 	w := call(h, "POST", "/v1/actions/"+id+"/release", reviewerToken, `{"why":"x","confirm_duplicate_risk":true}`)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "RELEASED_BY_HUMAN") {
 		t.Errorf("release: got %d %s", w.Code, w.Body)
+	}
+	w = call(h, "POST", "/v1/actions/"+id+"/confirm", reviewerToken, `{"why":"x"}`)
+	if w.Code != 409 || !strings.Contains(w.Body.String(), "not_unknown") {
+		t.Errorf("confirm after release: got %d %s", w.Code, w.Body)
+	}
+	call(h, "POST", "/v1/actions", callerToken, body) // UNKNOWN again
+	w = call(h, "POST", "/v1/actions/"+id+"/confirm", reviewerToken, `{"why":"receipt"}`)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"confirmation":{"by":"ana"`) {
+		t.Errorf("confirm: got %d %s", w.Code, w.Body)
 	}
 	if s := logs.String(); strings.Contains(s, "SECRET") || strings.Contains(s, "token") {
 		t.Errorf("logs contain a secret:\n%s", s)

@@ -77,6 +77,8 @@ after a human release. The console must warn about this.
      retry unless the person confirms the duplicate risk.
    - A release is refused until that same waiting period has passed.
    - Record who released an UNKNOWN, when and why.
+   - A reviewer can also confirm that an UNKNOWN did happen. It becomes SUCCEEDED
+     for good and is never sent again. Record who confirmed it, when and why.
 5. **Leases:** workers hold a lease with an increasing version.
    - Reject stale updates.
    - Check the lease right before sending, and set a hard request timeout.
@@ -84,7 +86,8 @@ after a human release. The console must warn about this.
    (emulator locally) for real use. State changes are transactional. Gateway
    records are never auto-deleted in version 1.
 7. **Security:** callers are authenticated. Never log secrets or full payloads.
-   Auditors can read every action but release none. Only reviewers release.
+   Auditors can read every action but release none. Only reviewers release or
+   confirm.
 8. **Honest claims:** document what each provider type allows.
 9. **Disconnects:** if n8n disconnects, the gateway must not cancel a provider
    call that is already in progress.
