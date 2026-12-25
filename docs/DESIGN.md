@@ -90,7 +90,7 @@ after a human release. The console must warn about this.
 
 ## Stages
 
-Stop at each gate. Never start the next stage without the author's yes.
+Each stage has a gate that must pass before the next one starts.
 
 1. **Reproduce:** plain n8n charges fakepay more than once for one order.
 2. **Gateway:**
