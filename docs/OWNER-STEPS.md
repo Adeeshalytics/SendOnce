@@ -4,16 +4,19 @@ These need your own accounts. Nothing else in the project depends on them.
 
 ## 1. Publish the n8n node
 
-npm needs a first version before it can trust GitHub to publish later ones.
+Version 0.1.0 is published. It was published by hand, which needs two-factor
+authentication on the npm account. GitHub can publish later versions without a token.
 
-1. Sign in to npm with `npm login`, then in `n8n-node/` run `npm ci`, `npm test`
-   and `npm publish --access public`.
+1. Save your npm recovery codes somewhere safe. They are the only way back in if you
+   lose your second factor.
 2. On npmjs.com, open the package's settings and add a trusted publisher:
    GitHub Actions, owner `Adeeshalytics`, repository `SendOnce`, workflow
-   `publish-node.yml`.
+   `publish-node.yml`. Under allowed actions, also select `npm publish`. It is off by
+   default, and the workflow fails without it.
 3. For later versions, raise the version in `n8n-node/package.json`, merge it, and
    push a tag such as `n8n-node-v0.1.1`. That publishes with provenance.
-4. Optional: submit it at https://creators.n8n.io/nodes for verification. Once
+4. Optional: submit it at https://creators.n8n.io/nodes for verification. This needs a
+   version published from GitHub, because 0.1.0 has no provenance. Once
    verified, users do not need `N8N_UNVERIFIED_PACKAGES_ENABLED`.
 
 ## 2. Deploy the Cloud Run demo

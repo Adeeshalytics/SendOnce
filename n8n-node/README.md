@@ -13,8 +13,8 @@ This is an unverified community node. n8n 3 blocks those by default, so start
 n8n with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. Then open **Settings >
 Community nodes > Install** and enter `n8n-nodes-sendonce`.
 
-It is not on npm yet. Until then, build it with `npm install && npm run build
-&& npm pack`, and install the `.tgz` file in `~/.n8n/nodes`.
+To try a local build instead, run `npm ci && npm run build && npm pack`, and install
+the `.tgz` file in `~/.n8n/nodes`.
 
 ## Credentials
 

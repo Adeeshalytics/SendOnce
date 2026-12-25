@@ -18,7 +18,7 @@ marks the action UNKNOWN instead of guessing.
 | 1. Reproduce the double charge | Done |
 | 2. Gateway | Done |
 | 3. Crash tests | Done |
-| 4. n8n node | Works on a fresh n8n; not on npm yet |
+| 4. n8n node | Done: [on npm](https://www.npmjs.com/package/n8n-nodes-sendonce); not verified by n8n |
 | 5. Console and Cloud Run | Console done; Cloud Run script written but not run |
 | 6. Review agent | Built, and baseline measured; agent not measured yet |
 | 7. Outside users and write-up | Draft write-up; no outside users yet |
@@ -97,12 +97,12 @@ run, 4 kills cut off 38 calls, and all 48 orders ended with one charge each.
 waits for a result, and stops the workflow with a clear error on UNKNOWN.
 
 ```
-cd n8n-node && npm ci && npm run build && cd ..
-node demo/stage4-node.mjs
+node demo/stage4-node.mjs 0.1.0
 ```
 
-This installs the packed node in fresh n8n containers and runs five cases. Each
-install and run took 52 to 65 seconds in the last run.
+This installs version 0.1.0 from npm in fresh n8n containers and runs five cases. Each
+install and run took 47 to 72 seconds in the last run. To test a local build instead,
+run `npm ci && npm run build` in `n8n-node/`, and leave out the version.
 
 ## The review console
 
