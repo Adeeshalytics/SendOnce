@@ -1,4 +1,5 @@
-// Installs the packed SendOnce node into fresh n8n containers and runs it.
+// Installs the SendOnce node into fresh n8n containers and runs it.
+// Default: the local build. With a version, such as 0.1.0: that version from npm.
 import { execSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +9,11 @@ import { dc, post, waitFor, charges, runWorkflow, workflow, pool, quiet, FAKEPAY
 
 const nodeDir = fileURLToPath(new URL("../n8n-node", import.meta.url));
 const pack = mkdtempSync(join(tmpdir(), "sendonce-"));
-execSync(`npm pack --silent --pack-destination "${pack}"`, { cwd: nodeDir }); // needs "npm run build" first
+const version = process.argv[2];
+if (version && !/^\d+\.\d+\.\d+$/.test(version)) throw new Error("the version must look like 0.1.0");
+if (!version) execSync(`npm pack --silent --pack-destination "${pack}"`, { cwd: nodeDir }); // needs "npm run build" first
+const source = version ? `n8n-nodes-sendonce@${version}` : "/pack/*.tgz";
+console.log(`Installing ${version ? `${source} from npm` : "the local build"}`);
 writeFileSync(join(pack, "credentials.json"), JSON.stringify([{
   id: "cred1", name: "Local gateway", type: "sendOnceApi",
   data: { baseUrl: "http://gateway:8090", token: "local-only-caller-token" },
@@ -37,7 +42,7 @@ try {
       // n8n creates its rotating encryption key when the server first starts.
       // These containers only use the CLI, so they need the plain key instead.
       args: ["-v", `${pack}:/pack:ro`, "-e", "N8N_UNVERIFIED_PACKAGES_ENABLED=true", "-e", "N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION=false"],
-      setup: `(${quiet("mkdir -p /tmp/.n8n/nodes && cd /tmp/.n8n/nodes && npm install --omit=peer --no-audit --no-fund /pack/*.tgz")}) && ${quiet("n8n import:credentials --input=/pack/credentials.json")}`,
+      setup: `(${quiet(`mkdir -p /tmp/.n8n/nodes && cd /tmp/.n8n/nodes && npm install --omit=peer --no-audit --no-fund ${source}`)}) && ${quiet("n8n import:credentials --input=/pack/credentials.json")}`,
     });
     const seconds = Math.round((Date.now() - started) / 1000);
     const n = (await charges(order)).length;

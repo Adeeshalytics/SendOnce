@@ -33,7 +33,7 @@ It never treats "not found" as proof, because a slow request can still arrive.
 | 1,000 simulated runs with crashes         | 0 broke the promise, 0 stuck                          |
 | Two planted bugs                          | Caught in 81 and 191 of 1,000 runs                    |
 | Real gateway process killed 4 times       | 48 orders, 1 charge each                              |
-| Node on a fresh n8n                       | Installed and ran in 52 to 65 seconds                 |
+| Node on a fresh n8n                       | Installed from npm and ran in 47 to 72 seconds        |
 | Rule-based reviewer on 50 made-up cases   | 37 correct, 9 unsafe releases                         |
 | AI agent on the same cases                | Not measured yet                                      |
 

@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-sendonce",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Run a charge or other external action through SendOnce, so n8n retries do not repeat it",
 	"license": "MIT",
 	"homepage": "https://github.com/Adeeshalytics/SendOnce/tree/main/n8n-node",

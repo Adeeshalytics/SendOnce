@@ -43,6 +43,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      # Older npm 11 versions resolve peers differently and once rejected the lockfile.
+      - run: npx --yes npm@11.6.2 ci --dry-run --ignore-scripts
       - run: npm run lint
       - run: npm test
 
