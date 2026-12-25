@@ -61,3 +61,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  agent:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pipx install uv==0.13.15
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - run: uv run python -m sendonce_agent.evaluate

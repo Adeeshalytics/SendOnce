@@ -12,11 +12,19 @@ import (
 	"time"
 )
 
-// Identity is who a token belongs to. Reviewers see every action and can
-// release an UNKNOWN. Callers see only their own actions.
+// Role is what a token may do. Each role can do everything the one before can.
+type Role int
+
+const (
+	Caller   Role = iota // submits actions and sees only its own
+	Auditor              // also sees every action; meant for the agent
+	Reviewer             // also releases an UNKNOWN
+)
+
+// Identity is who a token belongs to.
 type Identity struct {
-	Name     string
-	Reviewer bool
+	Name string
+	Role Role
 }
 
 // Tokens maps the hash of each token to its owner, so the tokens themselves are
@@ -24,7 +32,7 @@ type Identity struct {
 type Tokens map[[32]byte]Identity
 
 // Add reads a list such as "n8n=token1,shop=token2".
-func (t Tokens) Add(list string, reviewer bool) error {
+func (t Tokens) Add(list string, role Role) error {
 	for _, pair := range strings.Split(list, ",") {
 		if pair = strings.TrimSpace(pair); pair == "" {
 			continue
@@ -37,7 +45,7 @@ func (t Tokens) Add(list string, reviewer bool) error {
 		if _, dup := t[h]; dup {
 			return fmt.Errorf("the token for %s is already in use", name)
 		}
-		t[h] = Identity{Name: name, Reviewer: reviewer}
+		t[h] = Identity{Name: name, Role: role}
 	}
 	return nil
 }
@@ -54,18 +62,18 @@ func NewHandler(e *Engine, t Tokens, log *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		reply(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
-	mux.HandleFunc("GET /v1/me", a.auth(false, a.me))
-	mux.HandleFunc("POST /v1/actions", a.auth(false, a.submit))
-	mux.HandleFunc("GET /v1/actions/{id}", a.auth(false, a.get))
-	mux.HandleFunc("GET /v1/actions", a.auth(true, a.list))
-	mux.HandleFunc("POST /v1/actions/{id}/release", a.auth(true, a.release))
-	mux.HandleFunc("POST /v1/recover", a.auth(false, a.recover))
+	mux.HandleFunc("GET /v1/me", a.auth(Caller, a.me))
+	mux.HandleFunc("POST /v1/actions", a.auth(Caller, a.submit))
+	mux.HandleFunc("GET /v1/actions/{id}", a.auth(Caller, a.get))
+	mux.HandleFunc("GET /v1/actions", a.auth(Auditor, a.list))
+	mux.HandleFunc("POST /v1/actions/{id}/release", a.auth(Reviewer, a.release))
+	mux.HandleFunc("POST /v1/recover", a.auth(Caller, a.recover))
 	return mux
 }
 
 type handler func(w http.ResponseWriter, r *http.Request, who Identity)
 
-func (a *api) auth(reviewerOnly bool, next handler) http.HandlerFunc {
+func (a *api) auth(needs Role, next handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		who, ok := a.tokens[sha256.Sum256([]byte(token))]
@@ -73,8 +81,8 @@ func (a *api) auth(reviewerOnly bool, next handler) http.HandlerFunc {
 			replyError(w, http.StatusUnauthorized, "unauthorized", "a valid bearer token is required")
 			return
 		}
-		if reviewerOnly && !who.Reviewer {
-			replyError(w, http.StatusForbidden, "forbidden", "this needs a reviewer token")
+		if who.Role < needs {
+			replyError(w, http.StatusForbidden, "forbidden", "this token is not allowed to do that")
 			return
 		}
 		next(w, r, who)
@@ -82,7 +90,7 @@ func (a *api) auth(reviewerOnly bool, next handler) http.HandlerFunc {
 }
 
 func (a *api) me(w http.ResponseWriter, _ *http.Request, who Identity) {
-	reply(w, http.StatusOK, map[string]any{"name": who.Name, "reviewer": who.Reviewer})
+	reply(w, http.StatusOK, map[string]any{"name": who.Name, "reviewer": who.Role == Reviewer})
 }
 
 func (a *api) submit(w http.ResponseWriter, r *http.Request, who Identity) {
@@ -107,7 +115,7 @@ func (a *api) submit(w http.ResponseWriter, r *http.Request, who Identity) {
 
 func (a *api) get(w http.ResponseWriter, r *http.Request, who Identity) {
 	act, err := a.engine.store.Get(r.Context(), r.PathValue("id"))
-	if err == nil && !who.Reviewer && act.Caller != who.Name {
+	if err == nil && who.Role < Auditor && act.Caller != who.Name {
 		err = ErrNotFound // do not reveal that someone else's action exists
 	}
 	if err != nil {
@@ -228,7 +236,7 @@ func (e *Engine) view(a Action, who Identity) view {
 	if json.Valid([]byte(a.Result)) {
 		v.Result = json.RawMessage(a.Result)
 	}
-	if !who.Reviewer {
+	if who.Role < Auditor {
 		return v
 	}
 	r := &reviewerView{Caller: a.Caller, ProviderKey: a.ProviderKey(), Releases: a.Releases, History: a.History,

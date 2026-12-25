@@ -1,0 +1,12 @@
+[project]
+name = "sendonce-agent"
+version = "0.1.0"
+description = "Recommends what to do with an UNKNOWN action. It cannot act."
+requires-python = ">=3.12"
+dependencies = ["google-adk==2.17.1"]
+
+[dependency-groups]
+dev = ["pytest==9.0.2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

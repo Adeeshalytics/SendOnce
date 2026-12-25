@@ -30,8 +30,9 @@ func run(log *slog.Logger) error {
 	defer stop()
 
 	tokens := gateway.Tokens{}
-	if err := errors.Join(tokens.Add(os.Getenv("GATEWAY_CALLERS"), false),
-		tokens.Add(os.Getenv("GATEWAY_REVIEWERS"), true)); err != nil {
+	if err := errors.Join(tokens.Add(os.Getenv("GATEWAY_CALLERS"), gateway.Caller),
+		tokens.Add(os.Getenv("GATEWAY_AUDITORS"), gateway.Auditor),
+		tokens.Add(os.Getenv("GATEWAY_REVIEWERS"), gateway.Reviewer)); err != nil {
 		return err
 	}
 
