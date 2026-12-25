@@ -3,24 +3,12 @@
 Read `docs/DESIGN.md` first. The design is approved: do not brainstorm or
 redesign it. If something is unsafe or contradictory, say so.
 
-## Who writes what
+## How work happens
 
-- The user writes `fakepay/`, `gateway/`, `crashtest/` and the logic of
-  `n8n-node/`.
-- In those folders, act as a tutor:
-  1. Explain the concept.
-  2. Give one small task.
-  3. Write a failing test.
-  4. Review the user's code.
-- Do not write the implementation there unless the user says "SHOW ME". After
-  showing it, quiz the user on it.
-- Do not use subagents or automated plans to implement those folders.
-- Claude may write Docker files, CI, configs, console styling and boilerplate.
-
-## Stages
-
-Stop at each gate in `docs/DESIGN.md`. Never start the next stage without the
-user's yes.
+- Work on a branch, open a pull request, check it, then merge to `main`.
+- Continue from stage to stage. Stop only when something needs the owner, such
+  as an account, billing, an API key or publishing.
+- Keep the core small and plain enough that the owner can explain every line.
 
 ## Standards
 

@@ -11,7 +11,7 @@ services:
     # 3.7.6 was the "stable" tag on 2026-12-25. The digest fixes the exact image.
     image: n8nio/n8n:3.7.6@sha256:159f0a34add1ebc16dfc788997f2c2d7efafc505527ce735564245520df7d7b4
     ports:
-      - "127.0.0.1:5678:5678"
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
     environment:
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       N8N_DIAGNOSTICS_ENABLED: "false"
@@ -23,7 +23,7 @@ services:
   fakepay:
     build: ../fakepay
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${FAKEPAY_PORT:-8080}:8080"
 
 volumes:
   n8n-data:

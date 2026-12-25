@@ -1,0 +1,27 @@
+[
+  {
+    "id": "plainCharge00001",
+    "name": "Plain charge (no SendOnce)",
+    "active": false,
+    "nodes": [
+      {
+        "id": "a1", "name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1,
+        "position": [0, 0], "parameters": {}
+      },
+      {
+        "id": "a2", "name": "Charge", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2,
+        "position": [220, 0], "retryOnFail": true, "maxTries": 3, "waitBetweenTries": 500,
+        "parameters": {
+          "method": "POST",
+          "url": "http://fakepay:8080/charges",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "{\"order_id\":\"order-123\",\"amount_cents\":5000}",
+          "options": { "timeout": 1000 }
+        }
+      }
+    ],
+    "connections": { "Start": { "main": [[{ "node": "Charge", "type": "main", "index": 0 }]] } },
+    "settings": { "executionOrder": "v1" }
+  }
+]
