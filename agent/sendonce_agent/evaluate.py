@@ -41,6 +41,14 @@ def load(path: Path, setup: str) -> dict[str, str]:
     return {}
 
 
+def quota(err: Exception) -> str:
+    """Names the quota that was hit. The raw message is not shown, as it can contain the API key."""
+    body = getattr(err, "details", None)
+    error = body.get("error", body) if isinstance(body, dict) else {}
+    hit = [v for d in error.get("details") or [] for v in d.get("violations") or []]
+    return "".join(f"\n  limit reached: {v.get('quotaId')}: {v.get('quotaValue')}" for v in hit)
+
+
 async def run_agent(model: str, delay: float, path: Path) -> dict[str, str]:
     """Asks about every case that has no answer yet, and saves after each one."""
     setup = hashlib.sha256((INSTRUCTION + repr(CASES)).encode()).hexdigest()[:12]
@@ -55,7 +63,7 @@ async def run_agent(model: str, delay: float, path: Path) -> dict[str, str]:
         except Exception as err:
             # No answer, for example an outage. It is neither right nor wrong, so ask again later.
             code = getattr(err, "code", None)
-            print(f"{c.id}: no answer ({type(err).__name__} {code or ''})", flush=True)
+            print(f"{c.id}: no answer ({type(err).__name__} {code or ''}){quota(err)}", flush=True)
             failures += 1
             if failures == 3 or code in (400, 401, 403, 404, 429):
                 break  # still down, a wrong key or model, or the free quota is used up

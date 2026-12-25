@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field
 
 from .evidence import Evidence
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+# Chosen for its free daily quota, before any scores were known. See README.md.
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 # The client does not retry unless asked to. Waits about 2, 4, 8, 16, 32 and 60 seconds.
 RETRY = types.HttpRetryOptions(attempts=7, initial_delay=2, max_delay=60)

@@ -97,3 +97,13 @@ def test_changed_instructions_start_from_zero(run, monkeypatch):
     run(lambda c: c.label)
     monkeypatch.setattr(evaluate, "INSTRUCTION", "something else", raising=False)
     assert len(run(lambda c: c.label)[1]) == 50
+
+
+def test_a_quota_error_names_the_limit_but_never_the_raw_message(run, capsys):
+    violation = {"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "20"}
+    details = [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [violation]}]
+    body = {"error": {"code": 429, "message": "consumer api_key:SECRET", "status": "RESOURCE_EXHAUSTED", "details": details}}
+    run(lambda c: errors.ClientError(429, body))
+    out = capsys.readouterr().out
+    assert "GenerateRequestsPerDayPerProjectPerModel-FreeTier: 20" in out
+    assert "SECRET" not in out
