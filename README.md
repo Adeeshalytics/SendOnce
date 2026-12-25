@@ -47,3 +47,29 @@ fakepay-nokeys, drop_after: ended SUCCEEDED (found by lookup), charges: 1
 
 What it can and cannot promise depends on the provider: see
 [provider limits](docs/PROVIDERS.md).
+
+## Crash tests
+
+```
+cd crashtest
+go run . -runs 1000                     # simulated crashes, pauses and network faults
+go run . -runs 1000 -bug resend-expired # plant a bug; the checker must catch it
+go run . -runs 1 -seed 42 -v            # replay one run step by step
+```
+
+Results for seeds 1 to 1,000:
+
+| Provider        | Runs | SUCCEEDED | FAILED | UNKNOWN     | Stuck |
+| --------------- | ---- | --------- | ------ | ----------- | ----- |
+| With keys       | 493  | 469       | 21     | 3 (0.6%)    | 0     |
+| Without keys    | 507  | 348       | 13     | 146 (28.8%) | 0     |
+
+- No run broke the promise. A person released an UNKNOWN in 128 runs, and 10 of
+  those ended with more than one charge: the documented limit.
+- The checker caught the planted bug `resend-expired` in 81 runs and
+  `timeout-is-failure` in 195.
+- The UNKNOWN rate reflects the simulated faults, which are far more common than
+  in real life.
+
+`node demo/stage3-kill.mjs` kills the real gateway process mid-send. In the last
+run, 4 kills cut off 36 calls, and all 48 orders ended with one charge each.
