@@ -50,6 +50,7 @@ services:
       FAKEPAY_URL: http://fakepay:8080
       # Defaults for local use only. Set your own anywhere else.
       GATEWAY_CALLERS: ${GATEWAY_CALLERS:-n8n=local-only-caller-token}
+      GATEWAY_AUDITORS: ${GATEWAY_AUDITORS:-agent=local-only-auditor-token}
       GATEWAY_REVIEWERS: ${GATEWAY_REVIEWERS:-local-reviewer=local-only-reviewer-token}
       SEND_TIMEOUT: ${SEND_TIMEOUT:-10s}
       LEASE: ${LEASE:-30s}

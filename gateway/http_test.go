@@ -16,6 +16,7 @@ import (
 const (
 	callerToken   = "caller-token-0123456789"
 	otherToken    = "other-token-0123456789"
+	auditorToken  = "auditor-token-0123456789"
 	reviewerToken = "reviewer-token-0123456789"
 )
 
@@ -32,10 +33,13 @@ func call(h http.Handler, method, path, token, body string) *httptest.ResponseRe
 func TestHTTP(t *testing.T) {
 	f := setup(t, noKeys, lost)
 	tokens := Tokens{}
-	if err := tokens.Add("n8n="+callerToken+",shop="+otherToken, false); err != nil {
+	if err := tokens.Add("n8n="+callerToken+",shop="+otherToken, Caller); err != nil {
 		t.Fatal(err)
 	}
-	if err := tokens.Add("ana="+reviewerToken, true); err != nil {
+	if err := tokens.Add("agent="+auditorToken, Auditor); err != nil {
+		t.Fatal(err)
+	}
+	if err := tokens.Add("ana="+reviewerToken, Reviewer); err != nil {
 		t.Fatal(err)
 	}
 	var logs bytes.Buffer
@@ -57,6 +61,8 @@ func TestHTTP(t *testing.T) {
 		{"other caller cannot", "GET", "/v1/actions/" + id, otherToken, "", 404, "not_found"},
 		{"caller cannot list", "GET", "/v1/actions?state=UNKNOWN", callerToken, "", 403, "forbidden"},
 		{"caller cannot release", "POST", "/v1/actions/" + id + "/release", callerToken, `{"why":"x"}`, 403, "forbidden"},
+		{"auditor lists", "GET", "/v1/actions?state=UNKNOWN", auditorToken, "", 200, `"caller":"n8n"`},
+		{"auditor cannot release", "POST", "/v1/actions/" + id + "/release", auditorToken, `{"why":"x"}`, 403, "forbidden"},
 		{"reviewer lists", "GET", "/v1/actions?state=UNKNOWN", reviewerToken, "", 200, `"needs_confirmation":true`},
 		{"release too early", "POST", "/v1/actions/" + id + "/release", reviewerToken, `{"why":"x","confirm_duplicate_risk":true}`, 409, "too_early"},
 	} {

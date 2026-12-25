@@ -108,3 +108,11 @@ curl -X POST http://localhost:8090/v1/actions \
 
 A Cloud Run script is in [`deploy/cloudrun/`](deploy/cloudrun/deploy.sh). It has
 not been run yet: see [owner steps](docs/OWNER-STEPS.md).
+
+## The review agent
+
+[`agent/`](agent/README.md) gathers evidence about an UNKNOWN and recommends KEEP,
+WAIT, RELEASE or ASK. It can only read: the gateway refuses to let its token
+release anything. On 50 made-up cases, a rule-based baseline got 37 right and
+wrongly released 9. The agent has not been measured yet, because that needs a
+Gemini API key.

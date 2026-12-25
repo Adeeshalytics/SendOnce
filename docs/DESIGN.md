@@ -19,6 +19,7 @@ the core without notes. Total cost must be $0.
 | `crashtest/` | Go         | Seeded crash and retry runs, plus a checker.                     |
 | `n8n-node/`  | TypeScript | Thin community node that calls the gateway.                      |
 | `console/`   | TypeScript | Next.js, React Query, React Testing Library. Reviews UNKNOWNs.   |
+| `agent/`     | Python     | ADK agent that recommends what to do with an UNKNOWN.            |
 | `deploy/`    | -          | Docker Compose now, Cloud Run in stage 5.                        |
 
 ## Guarantee
@@ -83,6 +84,7 @@ after a human release. The console must warn about this.
    (emulator locally) for real use. State changes are transactional. Gateway
    records are never auto-deleted in version 1.
 7. **Security:** callers are authenticated. Never log secrets or full payloads.
+   Auditors can read every action but release none. Only reviewers release.
 8. **Honest claims:** document what each provider type allows.
 9. **Disconnects:** if n8n disconnects, the gateway must not cancel a provider
    call that is already in progress.

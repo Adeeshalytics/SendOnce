@@ -30,3 +30,8 @@ Thumbs.db
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
