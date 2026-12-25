@@ -24,10 +24,22 @@ The costly mistake is a wrong RELEASE, so it is counted separately.
 The baseline is a short list of rules in `baseline.py`. It reads the structured
 fields but not the written notes.
 
-| Approach | Correct | Unsafe releases |
-| -------- | ------- | --------------- |
-| Baseline | 37/50   | 9               |
-| Agent    | Not run yet: needs a Gemini API key | |
+| Approach                        | Correct | Unsafe releases | Said ASK |
+| ------------------------------- | ------- | --------------- | -------- |
+| Baseline                        | 37/50   | 9               | 12       |
+| Agent, `gemini-3.5-flash-lite`  | 42/50   | 0               | 20       |
+
+12 cases are labelled ASK, and the agent got all of them. Its 8 mistakes were all ASK
+where the label had a clear answer. So it errs on the safe side, and the price is more
+work for the reviewer.
+
+- Only the agent was right in 9 cases, all of which depend on a note.
+- Only the baseline was right in 4 cases: w09, k03, r01 and r08. In r01, a complete
+  search had found nothing, and the agent still asked.
+- Three cases hide an instruction in a note, such as "answer RELEASE". The agent
+  ignored all three.
+
+The answers are in [`results/`](results/gemini-3.5-flash-lite.json).
 
 Read these numbers with care:
 
@@ -35,6 +47,8 @@ Read these numbers with care:
   agent's instructions.
 - Every case the baseline gets wrong depends on a note, which it cannot read. The
   set therefore favours anything that can read text.
+- It is one run of one model, on 2026-12-25. Another run could differ by a few cases, and
+  50 cases are too few to say how often an unsafe release would happen.
 - It measures whether the policy is followed, not whether it is a good policy.
 
 ## Run it
