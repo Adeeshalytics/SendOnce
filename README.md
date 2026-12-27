@@ -143,3 +143,8 @@ release or confirm anything. On 50 made-up cases:
 
 This is one run, and the cases favour the agent, because it can read notes and the rules
 cannot. [Read the details](agent/README.md#comparison) before trusting the numbers.
+
+## Licence
+
+[MIT](LICENSE), for everything in this repository. n8n itself is not included and has its
+own licence.
