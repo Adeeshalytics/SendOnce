@@ -1,14 +1,11 @@
 # SendOnce design
 
-Status: approved. Change it only by explicit decision, not in passing.
-
 ## Goal
 
 Stop n8n workflows from repeating an external action (charge, email) after a
 crash, retry or timeout.
 
-This is a portfolio project. The author must be able to explain every line of
-the core without notes. Total cost must be $0.
+This is a portfolio project, built to run at no cost.
 
 ## Parts
 
@@ -115,6 +112,6 @@ Each stage has a gate that must pass before the next one starts.
      known limit.
 4. **n8n node:** works on a fresh n8n install in under 5 minutes.
 5. **Console and Cloud Run demo.**
-6. **ADK agent:** gathers evidence on UNKNOWNs and only recommends. The author
-   approves. Compare it with a rule-based baseline on 50 labelled cases.
+6. **ADK agent:** gathers evidence on UNKNOWNs and only recommends. A person
+   decides. Compare it with a rule-based baseline on 50 labelled cases.
 7. **Outside users and write-up.**
