@@ -1,6 +1,6 @@
 # How the core works
 
-A guide to reading and explaining the gateway. Start with
+A guide to reading the gateway. Start with
 [`engine.go`](../gateway/engine.go): it holds every rule. The other files support it.
 
 | File           | Job                                                            |
@@ -37,7 +37,7 @@ A guide to reading and explaining the gateway. Start with
 | UNKNOWN, keys    | Sends again with the same provider key, until the deadline           |
 | UNKNOWN, no keys | Looks it up. Found means SUCCEEDED. Not found changes nothing        |
 
-## Questions you should be able to answer
+## Common questions
 
 **Why save SENDING before the call, and not after?**
 If the process died between the call and the save, the record would say PENDING, and

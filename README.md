@@ -23,8 +23,6 @@ marks the action UNKNOWN instead of guessing.
 | 6. Review agent | Done: 42 of 50 made-up cases right, against 37 for simple rules |
 | 7. Outside users and write-up | Draft write-up; no outside users yet |
 
-What is left needs the owner's accounts: see [owner steps](docs/OWNER-STEPS.md).
-
 ## The problem, reproduced
 
 Needs Docker with Compose, and Node.js 24.
@@ -128,7 +126,8 @@ curl -X POST http://localhost:8090/v1/actions \
 ```
 
 A Cloud Run script is in [`deploy/cloudrun/`](deploy/cloudrun/deploy.sh). It has
-not been run yet: see [owner steps](docs/OWNER-STEPS.md).
+not been run yet. It needs a Google Cloud project with billing turned on, and staying within
+the free limits is not guaranteed.
 
 ## The review agent
 

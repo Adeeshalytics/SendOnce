@@ -28,9 +28,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
-# Personal Claude Code settings
-.claude/settings.local.json
-
 # Python
 __pycache__/
 .venv/
