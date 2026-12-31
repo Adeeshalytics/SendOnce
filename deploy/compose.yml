@@ -15,6 +15,8 @@ services:
     environment:
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       N8N_DIAGNOSTICS_ENABLED: "false"
+      # Lets you install the SendOnce node, which n8n has not verified.
+      N8N_UNVERIFIED_PACKAGES_ENABLED: "true"
     volumes:
       # Holds the SQLite database and the credential encryption key.
       - n8n-data:/home/node/.n8n

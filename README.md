@@ -6,6 +6,7 @@ a charge or an email, after a crash, retry or timeout.
 It does not promise "exactly once". When it cannot prove what happened, it
 marks the action UNKNOWN instead of guessing.
 
+- [Try it in n8n](docs/TRY-IT.md)
 - [How the core works](docs/HOW-IT-WORKS.md)
 - [Design and stages](docs/DESIGN.md)
 - [Provider limits](docs/PROVIDERS.md)
